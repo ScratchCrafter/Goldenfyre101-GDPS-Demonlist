@@ -9,6 +9,10 @@
     "percentToQualify": "100",
     "password": "Free To Copy",
     "placement": "Top 1",
+    "progresses": [
+        { "user": "Firelia", "percent": 55, "link": "" },
+        { "user": "Geo", "percent": 26, "link": "" }
+    ],
     "records": [
     ]
 }
