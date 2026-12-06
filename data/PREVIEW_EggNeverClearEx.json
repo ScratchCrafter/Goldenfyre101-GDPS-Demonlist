@@ -11,7 +11,9 @@
     "placement": "Top 1",
     "progresses": [
         { "user": "Firelia", "percent": 55, "link": "" },
-        { "user": "Geo", "percent": 26, "link": "" }
+        { "user": "Geo", "percent": 26, "link": "" },
+        { "user": "Firelia", "percent": "44-95", "link": "" },
+        { "user": "Geo", "percent": "54-96", "link": "" }
     ],
     "records": [
     ]
