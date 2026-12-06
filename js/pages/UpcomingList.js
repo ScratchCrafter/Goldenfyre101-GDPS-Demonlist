@@ -80,7 +80,7 @@ export default {
                         <table class="records">
                             <tr v-for="progress in level.progresses" class="record">
                                 <td class="percent">
-                                    <p>{{ progress.percent }}%</p>
+                                    <p>{{ progressText(progress.percent) }}</p>
                                 </td>
                                 <td class="user">
                                     <a v-if="progress.link" :href="progress.link" target="_blank" class="type-label-lg">{{ progress.user }}</a>
@@ -193,6 +193,10 @@ export default {
     },
     methods: {
         embed,
+        // "percent" can be one value (55) or several ([55, "44-95"]): shown as "55%, 44-95%"
+        progressText(p) {
+            return [].concat(p).map((x) => x + "%").join(", ");
+        },
         score,
         getFontColour,
     },
