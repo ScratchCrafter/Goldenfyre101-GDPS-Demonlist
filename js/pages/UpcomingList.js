@@ -75,6 +75,20 @@ export default {
                             <p>{{ level.placement || 'None (0)' }}</p>
                         </li>
                     </ul>
+                    <template v-if="level.progresses?.length">
+                        <h2>Top Progresses</h2>
+                        <table class="records">
+                            <tr v-for="progress in level.progresses" class="record">
+                                <td class="percent">
+                                    <p>{{ progress.percent }}%</p>
+                                </td>
+                                <td class="user">
+                                    <a v-if="progress.link" :href="progress.link" target="_blank" class="type-label-lg">{{ progress.user }}</a>
+                                    <p v-else class="type-label-lg">{{ progress.user }}</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </template>
                 </div>
                 <div v-else class="level" style="height: 100%; justify-content: center; align-items: center;">
                     <p>(Error please contact Staff</p>
