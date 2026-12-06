@@ -77,9 +77,9 @@ export default {
                     </ul>
                     <template v-if="level.progresses?.length">
                         <h2>Top Progresses</h2>
-                        <table class="records">
+                        <table class="records" style="table-layout: auto;">
                             <tr v-for="progress in level.progresses" class="record">
-                                <td class="percent">
+                                <td class="percent" style="white-space: nowrap; width: 1%;">
                                     <p>{{ progressText(progress.percent) }}</p>
                                 </td>
                                 <td class="user">
