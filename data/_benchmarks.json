@@ -1,0 +1,22 @@
+[
+    {
+        "name": "Bloodbath",
+        "after": "Sakupenhouse"
+    },
+    {
+        "name": "Acu",
+        "after": "Gate"
+    },
+    {
+        "name": "Supersonic",
+        "after": "SaySo"
+    },
+    {
+        "name": "Nine Circles",
+        "after": "MyMeat"
+    },
+    {
+        "name": "Deadlocked",
+        "after": "Paparazzi"
+    }
+]

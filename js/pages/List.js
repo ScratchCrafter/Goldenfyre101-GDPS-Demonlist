@@ -1,10 +1,16 @@
 import { store } from "../main.js";
 import { embed, getFontColour } from "../util.js";
 import { score } from "../score.js";
-import { fetchEditors, fetchList } from "../content.js";
+import { fetchEditors, fetchList, fetchBenchmarks } from "../content.js";
 
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js";
+
+const tagGroupOrder = [
+    { name: "Length", tags: ["Medium", "Long", "XL", "XXL", "XXL+"] },
+    { name: "Style", tags: ["≤1.9 Style", "≤1.6 Style"] },
+    { name: "Game modes", tags: ["Cube", "Ship", "Ball", "UFO", "Wave", "Robot", "Spider", "Swing"] },
+];
 
 const roleIconMap = {
     owner: "crown",
@@ -22,8 +28,29 @@ export default {
         </main>
         <main v-else class="page-list">
             <div class="list-container">
+                <button class="tag-picker-toggle" @click="showTags = !showTags">
+                    <span class="type-label-lg">{{ showTags ? "Hide tags" : "Tags" }}</span>
+                </button>
+                <div v-if="showTags" class="tag-picker">
+                    <div v-for="group in tagGroups" class="tag-group">
+                        <p class="type-label-sm">{{ group.name }}</p>
+                        <div class="packs tags">
+                            <button
+                                v-for="tag in group.tags"
+                                class="pack level-tag"
+                                :class="{ active: tagFilter === tag.name }"
+                                @click="tagFilter = tag.name; showTags = false">
+                                {{ tag.name }} <span class="tag-count">{{ tag.count }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button v-if="tagFilter" class="tag-filter" @click="tagFilter = null">
+                    <span class="type-label-lg">Showing: {{ tagFilter }}</span>
+                </button>
                 <table class="list" v-if="list">
-                    <tr v-for="([level, err], i) in list">
+                    <template v-for="([level, err], i) in list">
+                    <tr v-if="!tagFilter || level?.tags?.includes(tagFilter)">
                         <td class="rank" :class="{ 'inactive': i + 1 > 100 }">
                             <p v-if="i + 1 <= 151" class="type-label-lg">#{{ i + 1 }}</p>
                             <p v-else class="type-label-lg">Legacy</p>
@@ -41,12 +68,29 @@ export default {
                             </button>
                         </td>
                     </tr>
+                    <tr v-if="!tagFilter" v-for="bench in benchmarksAfter(level?.path)" class="benchmark">
+                        <td class="rank"><p class="type-label-lg">-</p></td>
+                        <td class="level" title="benchmark">
+                            <span class="type-label-lg">{{ bench.name }}</span>
+                        </td>
+                    </tr>
+                    </template>
                 </table>
             </div>
             <div class="level-container">
                 <div class="level" v-if="level">
                     <h1>{{ level.name }}</h1>
                     <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier"></LevelAuthors>
+                    <div v-if="level.tags?.length || level.packs?.length" class="tag-rows">
+                    <div v-if="level.tags?.length" class="packs tags">
+                        <button
+                            v-for="tag in level.tags"
+                            class="pack level-tag"
+                            :class="{ active: tagFilter === tag }"
+                            @click="tagFilter = tag">
+                            {{ tag }}
+                        </button>
+                    </div>
                     <div v-if="level.packs?.length" class="packs">
                         <a
                             v-for="pack in level.packs"
@@ -55,6 +99,7 @@ export default {
                     :href="'/packs?pack=' + encodeURIComponent(pack.name)">
                             {{ pack.name }}
                         </a>
+                    </div>
                     </div>
                     <iframe class="video" id="videoframe" :src="video" frameborder="0"></iframe>
                     <ul class="stats">
@@ -149,10 +194,32 @@ export default {
         loading: true,
         selected: 0,
         errors: [],
+        benchmarks: [],
+        tagFilter: null,
+        showTags: false,
         roleIconMap,
         store
     }),
     computed: {
+        tagGroups() {
+            const counts = {};
+            for (const [level] of this.list) {
+                for (const tag of level?.tags || []) {
+                    counts[tag] = (counts[tag] || 0) + 1;
+                }
+            }
+            const grouped = new Set(tagGroupOrder.flatMap((g) => g.tags));
+            const groups = tagGroupOrder.map((g) => ({
+                name: g.name,
+                tags: g.tags.filter((t) => counts[t]).map((t) => ({ name: t, count: counts[t] })),
+            }));
+            const gameplay = Object.keys(counts)
+                .filter((t) => !grouped.has(t))
+                .sort((a, b) => counts[b] - counts[a])
+                .map((t) => ({ name: t, count: counts[t] }));
+            groups.splice(2, 0, { name: "Gameplay", tags: gameplay });
+            return groups.filter((g) => g.tags.length);
+        },
         level() {
             return this.list[this.selected][0];
         },
@@ -172,6 +239,7 @@ export default {
         // Hide loading spinner
         this.list = await fetchList();
         this.editors = await fetchEditors();
+        this.benchmarks = await fetchBenchmarks();
 
         // Error handling
         if (!this.list) {
@@ -194,6 +262,9 @@ export default {
         this.loading = false;
     },
     methods: {
+        benchmarksAfter(path) {
+            return path ? this.benchmarks.filter((b) => b.after === path) : [];
+        },
         embed,
         score,
         getFontColour,

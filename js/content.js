@@ -281,3 +281,12 @@ export async function fetchPackLevels(packName) {
         return null;
     }
 }
+
+export async function fetchBenchmarks() {
+    try {
+        const benchmarksResult = await fetch(`${dir}/_benchmarks.json`);
+        return await benchmarksResult.json();
+    } catch {
+        return [];
+    }
+}
